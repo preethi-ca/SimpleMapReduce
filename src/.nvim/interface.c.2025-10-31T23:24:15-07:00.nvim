@@ -1,0 +1,16 @@
+#include "interface.h"
+
+int mr_exec(const struct mr_input *input, void (*map)(const struct mr_in_kv *),
+            size_t mapper_count, void (*reduce)(const struct mr_out_kv *),
+            size_t reducer_count, struct mr_output *output) {
+  for (size_t i = 0; i < input->count; i++) {
+    struct mr_in_kv kv = input->kv_lst[i];
+    map(&kv);
+  }
+  reduce(output->kv_lst);
+  return 0;
+}
+
+int mr_emit_i(const char *key, const char *value) { return 0; }
+
+int mr_emit_f(const char *key, const char *value) { return 0; }

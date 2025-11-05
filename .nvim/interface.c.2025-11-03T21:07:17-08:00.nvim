@@ -1,0 +1,40 @@
+#include "interface.h"
+#include "uthash.h"
+
+struct my_struct {
+  char key[16];
+  char value[128][16];
+  int count;
+  UT_hash_handle hh;
+};
+struct my_struct *hash_table = NULL;
+
+int mr_exec(const struct mr_input *input, void (*map)(const struct mr_in_kv *),
+            size_t mapper_count, void (*reduce)(const struct mr_out_kv *),
+            size_t reducer_count, struct mr_output *output) {
+  for (size_t i = 0; i < input->count; i++) {
+    struct mr_in_kv kv = input->kv_lst[i];
+    map(&kv);
+  }
+  output->kv_lst = NULL;
+  reduce(output->kv_lst);
+  return 0;
+}
+
+int mr_emit_i(const char *k, const char *value) {
+  struct my_struct *s;
+  HASH_FIND_STR(hash_table, k, s);
+  if (s == NULL) {
+    s = (struct my_struct *)malloc(sizeof(struct my_struct));
+    strcpy(s->key, k);
+    HASH_ADD_STR(hash_table, key, s);
+    strcpy(s->value[0], value);
+    s->count++;
+  } else {
+    strcpy(s->value[s->count], value);
+    s->count++;
+  }
+  return 0;
+}
+
+int mr_emit_f(const char *key, const char *value) { return 0; }
