@@ -7,7 +7,7 @@ project(
   LANGUAGES C)
 
 file(GLOB SOURCES "src/*.c")
-add_executable(main ${SOURCES})
+add_executable(mapreduce ${SOURCES})
 
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g")
 
@@ -19,4 +19,4 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(uthash)
 
-target_include_directories(main PRIVATE include ${uthash_SOURCE_DIR}/src)
+target_include_directories(mapreduce PRIVATE include ${uthash_SOURCE_DIR}/src)
